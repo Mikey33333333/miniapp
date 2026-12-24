@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Microsoft Word Quiz</title>
+
+    <!-- Khmer Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        font-family: "Kantumruy Pro", sans-serif;
+      }
+
+      .option {
+        transition: all 0.2s ease;
+      }
+
+      .option:hover {
+        transform: translateY(-2px);
+      }
+    </style>
+  </head>
+
+  <body class="bg-slate-100 min-h-screen">
+    <!-- HEADER -->
+    <header class="bg-indigo-700 text-white shadow-lg">
+      <div class="max-w-5xl mx-auto px-5 py-5">
+        <h1 class="text-2xl font-bold">Microsoft Word Quiz</h1>
+
+        <p class="text-indigo-200 mt-2">ប្រព័ន្ធធ្វើលំហាត់សម្រាប់សិស្ស</p>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="max-w-5xl mx-auto p-5">
+      <!-- QUIZ -->
+      <div id="quizBox" class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+        <!-- INFO -->
+        <div class="flex flex-wrap justify-between gap-3 mb-5">
+          <div>
+            <span class="text-indigo-600 font-bold"> Microsoft Word </span>
+
+            <p class="text-gray-500 text-sm mt-1">
+              ចំនួនសំណួរ 50 | ពិន្ទុសរុប 50
+            </p>
+          </div>
+
+          <div class="text-right">
+            <span id="questionCount" class="font-semibold text-gray-700">
+              សំណួរ 1 / 50
+            </span>
+
+            <p id="answeredCount" class="text-sm text-gray-500 mt-1">
+              បានឆ្លើយ 0 / 50
+            </p>
+          </div>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="w-full bg-gray-200 rounded-full h-3 mb-7">
+          <div
+            id="progressBar"
+            class="bg-indigo-600 h-3 rounded-full transition-all"
+            style="width: 2%"
+          ></div>
+        </div>
+
+        <!-- QUESTION -->
+        <div class="mb-6">
+          <span id="questionNumber" class="text-indigo-600 font-bold">
+            Question 1
+          </span>
+
+          <h2
+            id="question"
+            class="text-xl md:text-2xl font-bold text-gray-800 mt-3 leading-relaxed"
+          ></h2>
+        </div>
+
+        <!-- OPTIONS -->
+        <div id="options" class="space-y-3"></div>
+
+        <!-- NAVIGATION -->
+        <div class="flex justify-between items-center mt-8 gap-3">
+          <button
+            id="prevBtn"
+            onclick="previousQuestion()"
+            class="px-5 py-3 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-700 disabled:opacity-40"
+          >
+            ← សំណួរមុន
+          </button>
+
+          <button
+            id="nextBtn"
+            onclick="nextQuestion()"
+            class="px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
+          >
+            សំណួរបន្ទាប់ →
+          </button>
+        </div>
+
+        <!-- QUESTION NAVIGATION -->
+        <div class="mt-8 border-t pt-5">
+          <h3 class="font-bold text-gray-700 mb-3">លេខសំណួរ</h3>
+
+          <div
+            id="questionNav"
+            class="grid grid-cols-5 sm:grid-cols-10 gap-2"
+          ></div>
+
+          <p class="text-sm text-gray-500 mt-3">
+            ពណ៌ខៀវ = បានឆ្លើយ | ពណ៌ប្រផេះ = មិនទាន់ឆ្លើយ
+          </p>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div
+        id="resultBox"
+        class="hidden bg-white rounded-2xl shadow-lg p-6 md:p-8 mt-5"
+      >
+        <div class="text-center">
+          <div class="text-5xl mb-4">🎉</div>
+
+          <h2 class="text-3xl font-bold text-indigo-700">លទ្ធផលប្រឡង</h2>
+
+          <p class="text-gray-500 mt-2">Microsoft Word Quiz</p>
+
+          <div class="mt-6 bg-indigo-50 rounded-2xl p-6">
+            <p class="text-gray-600">ពិន្ទុរបស់អ្នក</p>
+
+            <h3 id="scoreText" class="text-5xl font-bold text-indigo-700 mt-3">
+              0 / 50
+            </h3>
+
+            <p id="percentageText" class="text-xl font-semibold mt-3">0%</p>
+          </div>
+
+          <p id="resultMessage" class="font-semibold text-lg mt-5"></p>
+
+          <button
+            onclick="restartQuiz()"
+            class="mt-6 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
+          >
+            🔄 ធ្វើលំហាត់ម្ដងទៀត
+          </button>
+        </div>
+
+        <!-- REVIEW -->
+        <div class="mt-10">
+          <h3 class="text-2xl font-bold text-gray-800 mb-5">ពិនិត្យចម្លើយ</h3>
+
+          <div id="reviewBox" class="space-y-5"></div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // ========================================
+      // 50 MICROSOFT WORD QUESTIONS
+      // ========================================
+
+      const questions = [
+        {
+          question: "តើ Microsoft Word ជាកម្មវិធីប្រភេទអ្វី?",
+          options: [
+            "Word Processing",
+            "Database",
+            "Web Browser",
+            "Operating System",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Microsoft Word ប្រើសម្រាប់អ្វី?",
+          options: [
+            "គណនាលេខ",
+            "បង្កើត និងកែសម្រួលឯកសារ",
+            "រចនា Database",
+            "បង្កើត Network",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Shortcut Key មួយណាប្រើសម្រាប់បង្កើតឯកសារថ្មី?",
+          options: ["Ctrl + O", "Ctrl + P", "Ctrl + N", "Ctrl + S"],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Ctrl + S ប្រើសម្រាប់អ្វី?",
+          options: ["Save ឯកសារ", "Print ឯកសារ", "Copy អត្ថបទ", "បើកឯកសារ"],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Ctrl + O ប្រើសម្រាប់អ្វី?",
+          options: ["បិទឯកសារ", "បើកឯកសារ", "បង្កើតឯកសារថ្មី", "Save ឯកសារ"],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Ctrl + P ប្រើសម្រាប់អ្វី?",
+          options: ["Paste", "Page Break", "Print", "Paragraph"],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Ctrl + C ប្រើសម្រាប់អ្វី?",
+          options: ["Copy", "Cut", "Close", "Center"],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Ctrl + X ប្រើសម្រាប់អ្វី?",
+          options: ["Copy", "Cut", "Undo", "Save"],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Ctrl + V ប្រើសម្រាប់អ្វី?",
+          options: ["View", "Verify", "Paste", "Print"],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Ctrl + Z ប្រើសម្រាប់អ្វី?",
+          options: ["Zoom", "Undo", "Save", "Redo"],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Ctrl + Y ប្រើសម្រាប់អ្វី?",
+          options: ["Redo ឬ Repeat", "Undo", "Copy", "Select All"],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Ctrl + A ប្រើសម្រាប់អ្វី?",
+          options: ["Align Left", "Select All", "Save All", "Add Table"],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Ctrl + B ប្រើសម្រាប់អ្វី?",
+          options: ["Bold", "Italic", "Underline", "Border"],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Ctrl + I ប្រើសម្រាប់អ្វី?",
+          options: ["Insert", "Italic", "Indent", "Image"],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Ctrl + U ប្រើសម្រាប់អ្វី?",
+          options: ["Undo", "Uppercase", "Underline", "Update"],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Ctrl + E ប្រើសម្រាប់អ្វី?",
+          options: ["Align Left", "Center Alignment", "Align Right", "Justify"],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Ctrl + L ប្រើសម្រាប់អ្វី?",
+          options: ["Align Left", "Align Right", "Center", "Justify"],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Ctrl + R ប្រើសម្រាប់អ្វី?",
+          options: ["Replace", "Redo", "Align Right", "Read"],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Ctrl + J ប្រើសម្រាប់អ្វី?",
+          options: [
+            "Justify Text",
+            "Jump Page",
+            "Join Table",
+            "Insert Picture",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Ctrl + F ប្រើសម្រាប់អ្វី?",
+          options: ["Font Color", "Find Text", "File", "Format"],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Ctrl + H ប្រើសម្រាប់អ្វី?",
+          options: ["Home", "Highlight", "Replace Text", "Header"],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Font Size ប្រើសម្រាប់អ្វី?",
+          options: [
+            "ប្តូរទំហំអក្សរ",
+            "ប្តូរពណ៌ក្រដាស",
+            "ប្តូរទំហំរូបភាព",
+            "ប្តូរចន្លោះបន្ទាត់",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Font Color ប្រើសម្រាប់អ្វី?",
+          options: [
+            "ប្តូរទំហំអក្សរ",
+            "ប្តូរពណ៌អក្សរ",
+            "ប្តូរពណ៌ក្រដាស",
+            "ប្តូរប្រភេទឯកសារ",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Highlight Text ប្រើសម្រាប់អ្វី?",
+          options: [
+            "លុបអត្ថបទ",
+            "ចម្លងអត្ថបទ",
+            "បន្លិចអត្ថបទដោយពណ៌",
+            "ប្តូរទំហំអក្សរ",
+          ],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Format Painter ប្រើសម្រាប់អ្វី?",
+          options: [
+            "ចម្លងទម្រង់អក្សរ និង Paragraph",
+            "ចម្លងឯកសារទាំងមូល",
+            "លុប Format",
+            "បង្កើត Table",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Bullets ប្រើសម្រាប់អ្វី?",
+          options: [
+            "បង្កើតលេខទំព័រ",
+            "បង្កើតបញ្ជីមានសញ្ញាចំណុច",
+            "បង្កើតតារាង",
+            "បង្កើតរូបភាព",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Numbering ប្រើសម្រាប់អ្វី?",
+          options: [
+            "ប្តូរពណ៌អក្សរ",
+            "បង្កើត Header",
+            "បង្កើតបញ្ជីមានលេខ",
+            "បង្កើត Page Border",
+          ],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Line Spacing ប្រើសម្រាប់អ្វី?",
+          options: [
+            "កំណត់ចន្លោះរវាងបន្ទាត់",
+            "កំណត់ទំហំក្រដាស",
+            "កំណត់ទំហំអក្សរ",
+            "កំណត់ពណ៌អក្សរ",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Paragraph Alignment មានប៉ុន្មានប្រភេទសំខាន់?",
+          options: ["2 ប្រភេទ", "4 ប្រភេទ", "5 ប្រភេទ", "6 ប្រភេទ"],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Justify Alignment ធ្វើអ្វី?",
+          options: [
+            "តម្រឹមអត្ថបទទៅឆ្វេង",
+            "តម្រឹមអត្ថបទទៅស្តាំ",
+            "តម្រឹមអត្ថបទកណ្តាល",
+            "តម្រឹមអត្ថបទឱ្យស្មើទាំងសងខាង",
+          ],
+          answer: 3,
+        },
+
+        {
+          question: "តើ Page Orientation មានប្រភេទអ្វីខ្លះ?",
+          options: [
+            "Portrait និង Landscape",
+            "A4 និង A3",
+            "Left និង Right",
+            "Top និង Bottom",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Portrait មានន័យដូចម្តេច?",
+          options: [
+            "ទំព័រផ្តេក",
+            "ទំព័របញ្ឈរ",
+            "ទំព័រគ្មាន Margin",
+            "ទំព័រពីរជួរ",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Landscape មានន័យដូចម្តេច?",
+          options: [
+            "ទំព័របញ្ឈរ",
+            "ទំព័រតូច",
+            "ទំព័រផ្តេក",
+            "ទំព័រគ្មាន Header",
+          ],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Margins ប្រើសម្រាប់អ្វី?",
+          options: [
+            "កំណត់ចន្លោះគែមទំព័រ",
+            "ប្តូរទំហំអក្សរ",
+            "ប្តូរពណ៌អក្សរ",
+            "បង្កើត Table",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Page Size ប្រើសម្រាប់អ្វី?",
+          options: [
+            "កំណត់ Font",
+            "កំណត់ទំហំក្រដាស",
+            "កំណត់ពណ៌អក្សរ",
+            "កំណត់ចន្លោះបន្ទាត់",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Header ស្ថិតនៅផ្នែកណានៃទំព័រ?",
+          options: ["ខាងក្រោម", "កណ្តាល", "ខាងលើ", "ខាងឆ្វេង"],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Footer ស្ថិតនៅផ្នែកណានៃទំព័រ?",
+          options: ["ខាងក្រោម", "ខាងលើ", "កណ្តាល", "ខាងស្តាំ"],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Page Number ប្រើសម្រាប់អ្វី?",
+          options: [
+            "ដាក់លេខ Paragraph",
+            "ដាក់លេខទំព័រ",
+            "ដាក់លេខអក្សរ",
+            "ដាក់លេខ Table",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Table ក្នុង Word ប្រើសម្រាប់អ្វី?",
+          options: [
+            "បង្កើត Folder",
+            "បង្កើត Database Server",
+            "រៀបចំទិន្នន័យជាជួរដេក និងជួរឈរ",
+            "បង្កើត Network",
+          ],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Merge Cells ប្រើសម្រាប់អ្វី?",
+          options: [
+            "បញ្ចូល Cell ច្រើនឱ្យទៅជាមួយ",
+            "លុប Table",
+            "បំបែកឯកសារ",
+            "ប្តូរ Font",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Split Cells ប្រើសម្រាប់អ្វី?",
+          options: [
+            "បញ្ចូល Cell",
+            "បំបែក Cell ទៅជាច្រើន",
+            "លុប Column",
+            "បង្កើត Header",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Insert Picture ប្រើសម្រាប់អ្វី?",
+          options: [
+            "បង្កើត Page Number",
+            "ប្តូរ Margin",
+            "បញ្ចូលរូបភាពក្នុងឯកសារ",
+            "ប្តូរ Font",
+          ],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Wrap Text ប្រើសម្រាប់អ្វី?",
+          options: [
+            "កំណត់របៀបអត្ថបទនៅជុំវិញរូបភាព",
+            "លុបរូបភាព",
+            "ប្តូរទំហំក្រដាស",
+            "ប្តូរ Font",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ WordArt ប្រើសម្រាប់អ្វី?",
+          options: [
+            "បង្កើត Table",
+            "បង្កើតអត្ថបទមានរចនាប័ទ្មពិសេស",
+            "បង្កើត Page Number",
+            "បង្កើត Footnote",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ SmartArt ប្រើសម្រាប់អ្វី?",
+          options: [
+            "ប្តូរទំហំក្រដាស",
+            "លុបអត្ថបទ",
+            "បង្កើត Diagram និង Graphic",
+            "ប្តូរពណ៌ Page",
+          ],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Spelling & Grammar ប្រើសម្រាប់អ្វី?",
+          options: [
+            "ពិនិត្យអក្ខរាវិរុទ្ធ និងវេយ្យាករណ៍",
+            "បង្កើត Table",
+            "ប្តូរ Page Size",
+            "បង្កើត Folder",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Track Changes ប្រើសម្រាប់អ្វី?",
+          options: [
+            "ប្តូរ Font",
+            "តាមដានការកែប្រែក្នុងឯកសារ",
+            "បង្កើត Page Number",
+            "លុបឯកសារ",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Mail Merge ប្រើសម្រាប់អ្វី?",
+          options: [
+            "បង្កើតរូបភាព",
+            "បង្កើត Table",
+            "បង្កើតឯកសារច្រើនដោយប្រើទិន្នន័យអ្នកទទួលផ្សេងៗ",
+            "ប្តូរ Page Orientation",
+          ],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Save As ប្រើសម្រាប់អ្វី?",
+          options: [
+            "រក្សាទុកឯកសារជាឈ្មោះថ្មី ឬទីតាំងថ្មី",
+            "លុបឯកសារ",
+            "បិទ Word",
+            "បោះពុម្ពឯកសារ",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ File Extension .docx ជាប្រភេទឯកសារអ្វី?",
+          options: [
+            "Excel File",
+            "Word Document",
+            "PowerPoint File",
+            "Image File",
+          ],
+          answer: 1,
+        },
+
+        {
+          question: "តើ Print Preview ប្រើសម្រាប់អ្វី?",
+          options: [
+            "កែ Font",
+            "លុប Page",
+            "មើលទម្រង់ឯកសារមុនបោះពុម្ព",
+            "បង្កើត Table",
+          ],
+          answer: 2,
+        },
+
+        {
+          question: "តើ Ctrl + Enter ប្រើសម្រាប់អ្វី?",
+          options: [
+            "បញ្ចូល Page Break",
+            "Save File",
+            "Print File",
+            "Copy Text",
+          ],
+          answer: 0,
+        },
+
+        {
+          question: "តើ Styles ក្នុង Microsoft Word មានប្រយោជន៍អ្វី?",
+          options: [
+            "លុបអត្ថបទ",
+            "កំណត់ទម្រង់អត្ថបទឱ្យមានស្តង់ដារ និងស្របគ្នា",
+            "បង្កើត Folder",
+            "ប្តូរប្រភេទ File",
+          ],
+          answer: 1,
+        },
+      ];
+
+      // ========================================
+      // QUIZ VARIABLES
+      // ========================================
+
+      let currentQuestion = 0;
+
+      let userAnswers = new Array(questions.length).fill(null);
+
+      // ========================================
+      // DISPLAY QUESTION
+      // ========================================
+
+      function showQuestion() {
+        const q = questions[currentQuestion];
+
+        document.getElementById("question").textContent = q.question;
+
+        document.getElementById("questionNumber").textContent =
+          `សំណួរទី ${currentQuestion + 1}`;
+
+        document.getElementById("questionCount").textContent =
+          `សំណួរ ${currentQuestion + 1} / ${questions.length}`;
+
+        const answered = userAnswers.filter((a) => a !== null).length;
+
+        document.getElementById("answeredCount").textContent =
+          `បានឆ្លើយ ${answered} / ${questions.length}`;
+
+        document.getElementById("progressBar").style.width =
+          `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+        const optionsBox = document.getElementById("options");
+
+        optionsBox.innerHTML = "";
+
+        q.options.forEach((option, index) => {
+          const button = document.createElement("button");
+
+          button.className =
+            "option w-full text-left p-4 border-2 rounded-xl flex items-start gap-3";
+
+          if (userAnswers[currentQuestion] === index) {
+            button.classList.add(
+              "border-indigo-600",
+              "bg-indigo-50",
+              "text-indigo-700",
+            );
+          } else {
+            button.classList.add(
+              "border-gray-200",
+              "hover:border-indigo-500",
+              "hover:bg-indigo-50",
+            );
+          }
+
+          const letter = String.fromCharCode(65 + index);
+
+          button.innerHTML = `
+            <span class="w-8 h-8 flex-shrink-0 rounded-full border flex items-center justify-center font-bold">
+                ${letter}
+            </span>
+
+            <span class="pt-1 leading-relaxed">
+                ${option}
+            </span>
+        `;
+
+          button.onclick = () => {
+            userAnswers[currentQuestion] = index;
+
+            showQuestion();
+          };
+
+          optionsBox.appendChild(button);
+        });
+
+        // Previous
+        document.getElementById("prevBtn").disabled = currentQuestion === 0;
+
+        // Next / Submit
+        document.getElementById("nextBtn").textContent =
+          currentQuestion === questions.length - 1
+            ? "បញ្ចប់លំហាត់ ✓"
+            : "សំណួរបន្ទាប់ →";
+
+        // Navigation
+        showQuestionNav();
+      }
+
+      // ========================================
+      // QUESTION NAVIGATION
+      // ========================================
+
+      function showQuestionNav() {
+        const nav = document.getElementById("questionNav");
+
+        nav.innerHTML = "";
+
+        questions.forEach((q, index) => {
+          const btn = document.createElement("button");
+
+          btn.textContent = index + 1;
+
+          btn.className = "rounded-lg p-2 text-sm font-semibold";
+
+          if (userAnswers[index] !== null) {
+            btn.classList.add("bg-indigo-600", "text-white");
+          } else {
+            btn.classList.add("bg-gray-200", "text-gray-700");
+          }
+
+          if (index === currentQuestion) {
+            btn.classList.add("ring-2", "ring-indigo-400");
+          }
+
+          btn.onclick = () => {
+            currentQuestion = index;
+
+            showQuestion();
+          };
+
+          nav.appendChild(btn);
+        });
+      }
+
+      // ========================================
+      // PREVIOUS QUESTION
+      // ========================================
+
+      function previousQuestion() {
+        if (currentQuestion > 0) {
+          currentQuestion--;
+
+          showQuestion();
+        }
+      }
+
+      // ========================================
+      // NEXT QUESTION
+      // ========================================
+
+      function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+          currentQuestion++;
+
+          showQuestion();
+        } else {
+          submitQuiz();
+        }
+      }
+
+      // ========================================
+      // SUBMIT QUIZ
+      // ========================================
+
+      function submitQuiz() {
+        const unanswered = userAnswers.filter(
+          (answer) => answer === null,
+        ).length;
+
+        if (unanswered > 0) {
+          const confirmSubmit = confirm(
+            `អ្នកមិនទាន់ឆ្លើយ ${unanswered} សំណួរ។ តើចង់បញ្ចប់លំហាត់មែនទេ?`,
+          );
+
+          if (!confirmSubmit) return;
+        }
+
+        let score = 0;
+
+        questions.forEach((q, index) => {
+          if (userAnswers[index] === q.answer) {
+            score++;
+          }
+        });
+
+        const percentage = Math.round((score / questions.length) * 100);
+
+        document.getElementById("quizBox").classList.add("hidden");
+
+        document.getElementById("resultBox").classList.remove("hidden");
+
+        document.getElementById("scoreText").textContent =
+          `${score} / ${questions.length}`;
+
+        document.getElementById("percentageText").textContent =
+          `${percentage}%`;
+
+        let message = "";
+
+        if (percentage >= 80) {
+          message = "ល្អណាស់! អ្នកទទួលបានពិន្ទុខ្ពស់ 🎉";
+        } else if (percentage >= 50) {
+          message = "ល្អ! សូមបន្តការខិតខំរៀន។";
+        } else {
+          message = "សូមព្យាយាមម្ដងទៀត និងសិក្សាបន្ថែម។";
+        }
+
+        document.getElementById("resultMessage").textContent = message;
+
+        showReview();
+      }
+
+      // ========================================
+      // REVIEW ANSWERS
+      // ========================================
+
+      function showReview() {
+        const reviewBox = document.getElementById("reviewBox");
+
+        reviewBox.innerHTML = "";
+
+        questions.forEach((q, index) => {
+          const correct = userAnswers[index] === q.answer;
+
+          const userAnswer =
+            userAnswers[index] === null
+              ? "មិនបានឆ្លើយ"
+              : q.options[userAnswers[index]];
+
+          const correctAnswer = q.options[q.answer];
+
+          const card = document.createElement("div");
+
+          card.className =
+            "p-5 rounded-xl border " +
+            (correct
+              ? "border-green-200 bg-green-50"
+              : "border-red-200 bg-red-50");
+
+          card.innerHTML = `
+
+            <p class="font-bold text-gray-800">
+                ${index + 1}. ${q.question}
+            </p>
+
+            <p class="mt-3 text-sm">
+                ចម្លើយរបស់អ្នក៖
+                <span class="${correct ? "text-green-700" : "text-red-700"} font-semibold">
+                    ${userAnswer}
+                </span>
+            </p>
+
+            <p class="mt-2 text-sm text-green-700 font-semibold">
+                ចម្លើយត្រឹមត្រូវ៖ ${correctAnswer}
+            </p>
+
+            <p class="mt-3 font-bold">
+                ${correct ? "✓ ត្រឹមត្រូវ" : "✗ មិនត្រឹមត្រូវ"}
+            </p>
+
+        `;
+
+          reviewBox.appendChild(card);
+        });
+      }
+
+      // ========================================
+      // RESTART QUIZ
+      // ========================================
+
+      function restartQuiz() {
+        currentQuestion = 0;
+
+        userAnswers = new Array(questions.length).fill(null);
+
+        document.getElementById("quizBox").classList.remove("hidden");
+
+        document.getElementById("resultBox").classList.add("hidden");
+
+        showQuestion();
+      }
+
+      // ========================================
+      // START QUIZ
+      // ========================================
+
+      showQuestion();
+    </script>
+  </body>
+</html>
